@@ -1,666 +1,1373 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Smart Attendance – VIDYA-CUE</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="studentstyle.css">
-    <style>
-      * { box-sizing: border-box; margin: 0; padding: 0; }
-      body {
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background-color: #f3f4f6;
-        color: #111827;
-        padding: 1.5rem;
-      }
-      .page-root { max-width: 1200px; margin: 0 auto; }
-      h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 0.25rem; }
-      h3 { font-size: 1.05rem; font-weight: 600; }
-      p { font-size: 0.85rem; color: #6b7280; }
 
-      .space-y-6 > * + * { margin-top: 1.5rem; }
+<head>
+  <meta charset="UTF-8" />
+  <title>Smart Attendance – VIDYA-CUE</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="studentstyle.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      padding: 1.5rem;
+    }
+
+    .page-root {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    p {
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+
+    .space-y-6>*+* {
+      margin-top: 1.5rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    @media (min-width: 768px) {
       .grid-4 {
-        display: grid;
-        grid-template-columns: repeat(1, minmax(0,1fr));
-        gap: 1rem;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
       }
-      @media (min-width: 768px) {
-        .grid-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
-      }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 1024px) {
       .grid-2 {
-        display: grid;
-        grid-template-columns: minmax(0,1fr);
-        gap: 1.5rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      @media (min-width: 1024px) {
-        .grid-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
-      }
+    }
 
-      .card {
-        background-color: #ffffff;
-        border-radius: 1rem;
-        box-shadow: 0 10px 25px rgba(15,23,42,0.08);
-        padding: 1.5rem;
-      }
-      .mb-4 { margin-bottom: 1rem; }
+    .card {
+      background-color: #ffffff;
+      border-radius: 1rem;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      padding: 1.5rem;
+    }
 
-      .stat-card {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-      }
-      .stat-icon {
-        width: 3rem;
-        height: 3rem;
-        border-radius: 0.9rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.3rem;
-      }
-      .stat-text-label { font-size: 0.8rem; color: #6b7280; }
-      .stat-text-value { font-size: 1.5rem; font-weight: 600; margin-top: 0.1rem; }
+    .mb-4 {
+      margin-bottom: 1rem;
+    }
 
-      .text-green { color: #16a34a; }
-      .text-yellow { color: #ca8a04; }
-      .text-red { color: #dc2626; }
+    .stat-card {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
 
-      .badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0.15rem 0.55rem;
-        font-size: 0.7rem;
-        border-radius: 9999px;
-        font-weight: 500;
-      }
-      .badge-green { background:#dcfce7; color:#166534; }
-      .badge-red { background:#fee2e2; color:#b91c1c; }
-      .badge-yellow { background:#fef9c3; color:#854d0e; }
+    .stat-icon {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+    }
 
-      /* Subject list */
-      .subjects-list > * + * { margin-top: 1rem; }
-      .subject-row { display: flex; align-items: center; gap: 1rem; }
-      .subject-chart {
-        width: 3.75rem; height: 3.75rem;
-        border-radius: 9999px;
-        background: conic-gradient(#10b981 var(--attended-angle), #ef4444 0);
-        display:flex; align-items:center; justify-content:center;
-      }
-      .subject-chart-inner {
-        width: 2.4rem; height: 2.4rem;
-        border-radius:9999px;
-        background:#ffffff;
-        display:flex;align-items:center;justify-content:center;
-        font-size:0.7rem; font-weight:600; color:#4b5563;
-      }
-      .subject-info { flex: 1; }
-      .subject-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:0.2rem; }
-      .subject-name { font-size:0.9rem; font-weight:500; }
-      .subject-percent { font-size:0.9rem; font-weight:600; }
-      .subject-meta { display:flex; align-items:center; justify-content:space-between; font-size:0.8rem; color:#6b7280; }
+    .stat-text-label {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
 
-      /* Calendar */
-      .calendar-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; }
-      .calendar-nav { display:flex; align-items:center; gap:0.4rem; }
-      .btn {
-        border-radius:9999px;
-        border:1px solid #d1d5db;
-        background:#ffffff;
-        padding:0.2rem 0.55rem;
-        font-size:0.75rem;
-        cursor:pointer;
-      }
-      .btn:hover { background:#f3f4f6; }
-      .calendar-month { font-size:0.8rem; font-weight:500; min-width:110px; text-align:center; }
+    .stat-text-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-top: 0.1rem;
+    }
 
-      .calendar-grid { display:flex; flex-direction:column; gap:0.4rem; }
-      .calendar-weekdays {
-        display:grid;
-        grid-template-columns: repeat(7,minmax(0,1fr));
-        gap:0.1rem;
-        font-size:0.7rem;
-        color:#6b7280;
-        text-align:center;
-      }
-      .calendar-weekdays div { padding:0.3rem 0; }
-      .calendar-days {
-        display:grid;
-        grid-template-columns: repeat(7,minmax(0,1fr));
-        gap:0.1rem;
-      }
-      .day-cell {
-        aspect-ratio: 1 / 1;
-        border-radius:0.5rem;
-        font-size:0.8rem;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        cursor:pointer;
-        border:1px solid transparent;
-      }
-      .day-empty { cursor:default; }
-      .day-normal:hover { background:#e5e7eb; }
-      .day-selected { background:#2563eb; color:#ffffff; border-color:#1d4ed8; }
-      .day-today { background:#dbeafe; color:#1d4ed8; }
-      .day-all-present { background:#dcfce7; color:#166534; }
-      .day-has-absent { background:#fee2e2; color:#b91c1c; }
-      .day-partial { background:#fef9c3; color:#854d0e; }
+    .text-green {
+      color: #16a34a;
+    }
 
-      .calendar-legend {
-        display:flex;
-        flex-wrap:wrap;
-        gap:0.75rem;
-        margin-top:1rem;
-        padding-top:0.75rem;
-        border-top:1px solid #e5e7eb;
-        font-size:0.75rem;
-      }
-      .legend-item { display:flex; align-items:center; gap:0.3rem; }
-      .legend-dot {
-        width:0.9rem; height:0.9rem; border-radius:0.25rem; border:1px solid rgba(0,0,0,0.05);
-      }
+    .text-yellow {
+      color: #ca8a04;
+    }
 
-      /* Selected date + recent activity */
+    .text-red {
+      color: #dc2626;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.15rem 0.55rem;
+      font-size: 0.7rem;
+      border-radius: 9999px;
+      font-weight: 500;
+    }
+
+    .badge-green {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-red {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .badge-yellow {
+      background: #fef9c3;
+      color: #854d0e;
+    }
+
+    /* Subject list */
+    .subjects-list>*+* {
+      margin-top: 1rem;
+    }
+
+    .subject-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .subject-chart {
+      width: 3.75rem;
+      height: 3.75rem;
+      border-radius: 9999px;
+      background: conic-gradient(#10b981 var(--attended-angle), #ef4444 0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .subject-chart-inner {
+      width: 2.4rem;
+      height: 2.4rem;
+      border-radius: 9999px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #4b5563;
+    }
+
+    .subject-info {
+      flex: 1;
+    }
+
+    .subject-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.2rem;
+    }
+
+    .subject-name {
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .subject-percent {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .subject-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    /* Calendar */
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .calendar-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn {
+      border-radius: 9999px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: #f3f4f6;
+    }
+
+    .calendar-month {
+      font-size: 0.8rem;
+      font-weight: 500;
+      min-width: 110px;
+      text-align: center;
+    }
+
+    .calendar-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.1rem;
+      font-size: 0.7rem;
+      color: #6b7280;
+      text-align: center;
+    }
+
+    .calendar-weekdays div {
+      padding: 0.3rem 0;
+    }
+
+    .calendar-days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.1rem;
+    }
+
+    .day-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 0.5rem;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .day-empty {
+      cursor: default;
+    }
+
+    .day-normal:hover {
+      background: #e5e7eb;
+    }
+
+    .day-selected {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+
+    .day-today {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .day-all-present {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .day-has-absent {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .day-partial {
+      background: #fef9c3;
+      color: #854d0e;
+    }
+
+    .calendar-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #e5e7eb;
+      font-size: 0.75rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .legend-dot {
+      width: 0.9rem;
+      height: 0.9rem;
+      border-radius: 0.25rem;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    /* Selected date + recent activity */
+    .activity-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    @media (min-width:768px) {
       .activity-grid {
-        display:grid;
-        grid-template-columns:minmax(0,1fr);
-        gap:1rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      @media (min-width:768px) {
-        .activity-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      }
+    }
 
-      .activity-item {
-        display:flex;
-        align-items:center;
-        gap:0.75rem;
-        padding:0.75rem;
-        border-radius:0.8rem;
-        background:#f3f4f6;
-      }
-      .activity-icon {
-        width:2.25rem; height:2.25rem;
-        border-radius:0.7rem;
-        display:flex; align-items:center; justify-content:center;
-        font-size:1.1rem;
-      }
-      .activity-content { flex:1; }
-      .activity-title { font-size:0.9rem; font-weight:500; margin-bottom:0.2rem; }
-      .activity-meta { font-size:0.75rem; color:#6b7280; display:flex; align-items:center; gap:0.4rem; }
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem;
+      border-radius: 0.8rem;
+      background: #f3f4f6;
+    }
 
-      .badge-small {
-        padding:0.1rem 0.4rem;
-        font-size:0.7rem;
-        border-radius:9999px;
-      }
-    </style>
-  </head>
-  <body>
-    <div id="header-placeholder"></div>
-    <div class="page-root">
-      <div class="space-y-6">
-        <div>
-          <h2>Smart Attendance</h2>
-          <p>Track your attendance across all subjects and classes.</p>
+    .activity-icon {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .activity-content {
+      flex: 1;
+    }
+
+    .activity-title {
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 0.2rem;
+    }
+
+    .activity-meta {
+      font-size: 0.75rem;
+      color: #6b7280;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .badge-small {
+      padding: 0.1rem 0.4rem;
+      font-size: 0.7rem;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="header-placeholder"></div>
+  <div class="page-root">
+    <div class="space-y-6">
+      <div>
+        <h2>Smart Attendance</h2>
+        <p>Track your attendance across all subjects and classes.</p>
+      </div>
+
+      <!-- Filters & Search -->
+      <section class="card">
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          <!-- Filter Tabs -->
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">All Time</button>
+              <button class="filter-btn" data-filter="semester" onclick="setFilter('semester')">Semester</button>
+              <button class="filter-btn" data-filter="month" onclick="setFilter('month')">This Month</button>
+              <button class="filter-btn" data-filter="week" onclick="setFilter('week')">This Week</button>
+              <button class="filter-btn" data-filter="annual" onclick="setFilter('annual')">Annual</button>
+            </div>
+
+            <!-- Semester/Year Selector -->
+            <div id="semesterSelector" style="display:none;">
+              <select id="semesterSelect" class="filter-select" onchange="applySemesterFilter()">
+                <option value="1">Semester 1</option>
+                <option value="2" selected>Semester 2</option>
+                <option value="3">Semester 3</option>
+                <option value="4">Semester 4</option>
+                <option value="5">Semester 5</option>
+                <option value="6">Semester 6</option>
+                <option value="7">Semester 7</option>
+                <option value="8">Semester 8</option>
+              </select>
+            </div>
+
+            <!-- Academic Year Selector -->
+            <div id="yearSelector" style="display:none;">
+              <select id="yearSelect" class="filter-select" onchange="applyYearFilter()">
+                <option value="2024-25" selected>2024-25</option>
+                <option value="2023-24">2023-24</option>
+                <option value="2022-23">2022-23</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Search Bar -->
+          <div style="position:relative;">
+            <input type="text" id="subjectSearch" placeholder="🔍 Search subjects..." class="search-input"
+              oninput="filterSubjects()" />
+          </div>
+
+          <!-- Date Range (for custom filtering) -->
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; font-size:0.85rem; color:#6b7280;">
+            <div style="display:flex; align-items:center; gap:0.4rem;">
+              <span>📅</span>
+              <span id="dateRangeText">All Time</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.4rem;">
+              <span>📊</span>
+              <span id="filterStatsText">120 total classes</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <style>
+        .filter-btn {
+          padding: 0.5rem 1rem;
+          border-radius: 9999px;
+          border: 1px solid #d1d5db;
+          background: #ffffff;
+          font-size: 0.85rem;
+          cursor: pointer;
+          transition: all 0.2s;
+          font-weight: 500;
+        }
+
+        .filter-btn:hover {
+          background: #f3f4f6;
+        }
+
+        .filter-btn.active {
+          background: #16a34a;
+          color: #ffffff;
+          border-color: #16a34a;
+        }
+
+        .filter-select {
+          padding: 0.5rem 1rem;
+          border-radius: 0.5rem;
+          border: 1px solid #d1d5db;
+          background: #ffffff;
+          font-size: 0.85rem;
+          cursor: pointer;
+          min-width: 140px;
+        }
+
+        .filter-select:focus {
+          outline: none;
+          border-color: #16a34a;
+          box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+        }
+
+        .search-input {
+          width: 100%;
+          padding: 0.75rem 1rem;
+          border-radius: 0.75rem;
+          border: 1px solid #d1d5db;
+          font-size: 0.9rem;
+          transition: all 0.2s;
+        }
+
+        .search-input:focus {
+          outline: none;
+          border-color: #16a34a;
+          box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+        }
+
+        .search-input::placeholder {
+          color: #9ca3af;
+        }
+      </style>
+
+      <!-- Overall Stats -->
+      <div class="grid-4" id="overallStats"></div>
+
+      <!-- Attendance Graphs -->
+      <section class="card">
+        <h3 class="mb-4">Attendance Analytics</h3>
+
+        <!-- Attendance Trend Chart -->
+        <div style="margin-bottom:2rem;">
+          <h4 style="font-size:0.95rem; font-weight:600; margin-bottom:1rem; color:#6b7280;">Attendance Trend</h4>
+          <div id="trendChart"
+            style="height:200px; position:relative; display:flex; align-items:flex-end; gap:0.5rem; padding:1rem; background:#f9fafb; border-radius:0.75rem;">
+          </div>
+          <div
+            style="display:flex; justify-content:space-between; margin-top:0.5rem; font-size:0.75rem; color:#9ca3af; padding:0 1rem;">
+            <span id="trendLabel1"></span>
+            <span id="trendLabel2"></span>
+            <span id="trendLabel3"></span>
+            <span id="trendLabel4"></span>
+            <span id="trendLabel5"></span>
+          </div>
         </div>
 
-        <!-- Overall Stats -->
-        <div class="grid-4" id="overallStats"></div>
+        <!-- Two Column Charts -->
+        <div class="grid-2" style="gap:2rem;">
+          <!-- Attendance Distribution Pie -->
+          <div>
+            <h4 style="font-size:0.95rem; font-weight:600; margin-bottom:1rem; color:#6b7280;">Attendance Distribution
+            </h4>
+            <div style="display:flex; align-items:center; gap:1.5rem;">
+              <div id="pieChart"
+                style="width:120px; height:120px; border-radius:50%; background:conic-gradient(#10b981 0deg var(--present-deg), #ef4444 var(--present-deg) 360deg);">
+              </div>
+              <div style="flex:1;">
+                <div style="margin-bottom:0.75rem;">
+                  <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.25rem;">
+                    <div style="width:0.75rem; height:0.75rem; background:#10b981; border-radius:0.15rem;"></div>
+                    <span style="font-size:0.85rem; color:#6b7280;">Present</span>
+                  </div>
+                  <div style="font-size:1.25rem; font-weight:600; color:#10b981;" id="piePresent">0</div>
+                </div>
+                <div>
+                  <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.25rem;">
+                    <div style="width:0.75rem; height:0.75rem; background:#ef4444; border-radius:0.15rem;"></div>
+                    <span style="font-size:0.85rem; color:#6b7280;">Absent</span>
+                  </div>
+                  <div style="font-size:1.25rem; font-weight:600; color:#ef4444;" id="pieAbsent">0</div>
+                </div>
+              </div>
+            </div>
+          </div>
 
-        <div class="grid-2">
-          <!-- Subject-wise -->
-          <section class="card">
-            <h3 class="mb-4">Subject-wise Attendance</h3>
-            <div class="subjects-list" id="subjectsList"></div>
-          </section>
-
-          <!-- Calendar -->
-          <section class="card">
-            <div class="calendar-header">
-              <h3>Attendance Calendar</h3>
-              <div class="calendar-nav">
-                <button class="btn" id="prevMonthBtn">‹</button>
-                <span class="calendar-month" id="monthLabel"></span>
-                <button class="btn" id="nextMonthBtn">›</button>
-              </div>
-            </div>
-            <div class="calendar-grid">
-              <div class="calendar-weekdays">
-                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div>
-                <div>Thu</div><div>Fri</div><div>Sat</div>
-              </div>
-              <div class="calendar-days" id="calendarDays"></div>
-            </div>
-            <div class="calendar-legend">
-              <div class="legend-item">
-                <div class="legend-dot" style="background:#dcfce7;"></div>
-                <span>All Present</span>
-              </div>
-              <div class="legend-item">
-                <div class="legend-dot" style="background:#fee2e2;"></div>
-                <span>Has Absent</span>
-              </div>
-              <div class="legend-item">
-                <div class="legend-dot" style="background:#fef9c3;"></div>
-                <span>Partial / Mixed</span>
-              </div>
-              <div class="legend-item">
-                <div class="legend-dot" style="background:#dbeafe;"></div>
-                <span>Today</span>
-              </div>
-            </div>
-          </section>
+          <!-- Subject Comparison Bar -->
+          <div>
+            <h4 style="font-size:0.95rem; font-weight:600; margin-bottom:1rem; color:#6b7280;">Top Subjects</h4>
+            <div id="subjectBars" style="display:flex; flex-direction:column; gap:0.75rem;"></div>
+          </div>
         </div>
+      </section>
 
-        <!-- Selected date details -->
-        <section class="card" id="selectedDateCard" style="display:none;">
-          <h3 class="mb-4" id="selectedDateTitle"></h3>
-          <div class="activity-grid" id="selectedDateList"></div>
+      <style>
+        .trend-bar {
+          flex: 1;
+          background: linear-gradient(to top, #10b981, #34d399);
+          border-radius: 0.25rem 0.25rem 0 0;
+          min-height: 20px;
+          position: relative;
+          transition: all 0.3s;
+        }
+
+        .trend-bar:hover {
+          opacity: 0.8;
+          transform: scaleY(1.02);
+        }
+
+        .trend-bar-value {
+          position: absolute;
+          top: -1.5rem;
+          left: 50%;
+          transform: translateX(-50%);
+          font-size: 0.75rem;
+          font-weight: 600;
+          color: #6b7280;
+        }
+
+        .subject-bar-item {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+        }
+
+        .subject-bar-label {
+          font-size: 0.8rem;
+          color: #6b7280;
+          min-width: 80px;
+        }
+
+        .subject-bar-track {
+          flex: 1;
+          height: 1.5rem;
+          background: #f3f4f6;
+          border-radius: 9999px;
+          overflow: hidden;
+        }
+
+        .subject-bar-fill {
+          height: 100%;
+          background: linear-gradient(90deg, #10b981, #34d399);
+          border-radius: 9999px;
+          transition: width 0.5s;
+        }
+
+        .subject-bar-percent {
+          font-size: 0.8rem;
+          font-weight: 600;
+          color: #10b981;
+          min-width: 45px;
+          text-align: right;
+        }
+      </style>
+
+      <div class="grid-2">
+        <!-- Subject-wise -->
+        <section class="card">
+          <h3 class="mb-4">Subject-wise Attendance</h3>
+          <div class="subjects-list" id="subjectsList"></div>
         </section>
 
-        <!-- Recent Activity -->
+        <!-- Calendar -->
         <section class="card">
-          <h3 class="mb-4">Recent Activity</h3>
-          <div class="space-y-4" id="recentActivityList"></div>
+          <div class="calendar-header">
+            <h3>Attendance Calendar</h3>
+            <div class="calendar-nav">
+              <button class="btn" id="prevMonthBtn">‹</button>
+              <span class="calendar-month" id="monthLabel"></span>
+              <button class="btn" id="nextMonthBtn">›</button>
+            </div>
+          </div>
+          <div class="calendar-grid">
+            <div class="calendar-weekdays">
+              <div>Sun</div>
+              <div>Mon</div>
+              <div>Tue</div>
+              <div>Wed</div>
+              <div>Thu</div>
+              <div>Fri</div>
+              <div>Sat</div>
+            </div>
+            <div class="calendar-days" id="calendarDays"></div>
+          </div>
+          <div class="calendar-legend">
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#dcfce7;"></div>
+              <span>All Present</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#fee2e2;"></div>
+              <span>Has Absent</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#fef9c3;"></div>
+              <span>Partial / Mixed</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#dbeafe;"></div>
+              <span>Today</span>
+            </div>
+          </div>
         </section>
       </div>
+
+      <!-- Selected date details -->
+      <section class="card" id="selectedDateCard" style="display:none;">
+        <h3 class="mb-4" id="selectedDateTitle"></h3>
+        <div class="activity-grid" id="selectedDateList"></div>
+      </section>
+
+      <!-- Recent Activity -->
+      <section class="card">
+        <h3 class="mb-4">Recent Activity</h3>
+        <div class="space-y-4" id="recentActivityList"></div>
+      </section>
     </div>
+  </div>
 
-    <script>
-      const attendanceData = {
-        overall: 87.5,
-        totalClasses: 120,
-        attended: 105,
-        missed: 15,
-        subjects: [
-          { name: "Mathematics", attended: 28, total: 32, percentage: 87.5 },
-          { name: "Physics", attended: 25, total: 30, percentage: 83.3 },
-          { name: "Chemistry", attended: 22, total: 25, percentage: 88.0 },
-          { name: "Programming", attended: 18, total: 20, percentage: 90.0 },
-          { name: "English", attended: 12, total: 13, percentage: 92.3 },
+  <script>
+    const attendanceData = {
+      overall: 87.5,
+      totalClasses: 120,
+      attended: 105,
+      missed: 15,
+      subjects: [
+        { name: "Mathematics", attended: 28, total: 32, percentage: 87.5 },
+        { name: "Physics", attended: 25, total: 30, percentage: 83.3 },
+        { name: "Chemistry", attended: 22, total: 25, percentage: 88.0 },
+        { name: "Programming", attended: 18, total: 20, percentage: 90.0 },
+        { name: "English", attended: 12, total: 13, percentage: 92.3 },
+      ],
+      recentActivity: [
+        { date: "2024-12-02", subject: "Mathematics", status: "present", time: "09:00 AM" },
+        { date: "2024-12-01", subject: "Physics", status: "present", time: "11:00 AM" },
+        { date: "2024-12-01", subject: "Chemistry", status: "absent", time: "02:00 PM" },
+        { date: "2024-11-30", subject: "Programming", status: "present", time: "10:00 AM" },
+        { date: "2024-11-30", subject: "English", status: "present", time: "03:00 PM" },
+      ],
+      calendarData: {
+        "2024-12-02": [
+          { subject: "Mathematics", status: "present", time: "09:00 AM" },
+          { subject: "Chemistry", status: "present", time: "02:00 PM" },
         ],
-        recentActivity: [
-          { date: "2024-12-02", subject: "Mathematics", status: "present", time: "09:00 AM" },
-          { date: "2024-12-01", subject: "Physics", status: "present", time: "11:00 AM" },
-          { date: "2024-12-01", subject: "Chemistry", status: "absent", time: "02:00 PM" },
-          { date: "2024-11-30", subject: "Programming", status: "present", time: "10:00 AM" },
-          { date: "2024-11-30", subject: "English", status: "present", time: "03:00 PM" },
+        "2024-12-01": [
+          { subject: "Physics", status: "present", time: "11:00 AM" },
+          { subject: "Chemistry", status: "absent", time: "02:00 PM" },
         ],
-        calendarData: {
-          "2024-12-02": [
-            { subject: "Mathematics", status: "present", time: "09:00 AM" },
-            { subject: "Chemistry", status: "present", time: "02:00 PM" },
-          ],
-          "2024-12-01": [
-            { subject: "Physics", status: "present", time: "11:00 AM" },
-            { subject: "Chemistry", status: "absent", time: "02:00 PM" },
-          ],
-          "2024-11-30": [
-            { subject: "Programming", status: "present", time: "10:00 AM" },
-            { subject: "English", status: "present", time: "03:00 PM" },
-          ],
-          "2024-11-29": [
-            { subject: "Mathematics", status: "present", time: "09:00 AM" },
-          ],
-          "2024-11-28": [
-            { subject: "Physics", status: "absent", time: "11:00 AM" },
-            { subject: "Programming", status: "present", time: "01:00 PM" },
-          ],
+        "2024-11-30": [
+          { subject: "Programming", status: "present", time: "10:00 AM" },
+          { subject: "English", status: "present", time: "03:00 PM" },
+        ],
+        "2024-11-29": [
+          { subject: "Mathematics", status: "present", time: "09:00 AM" },
+        ],
+        "2024-11-28": [
+          { subject: "Physics", status: "absent", time: "11:00 AM" },
+          { subject: "Programming", status: "present", time: "01:00 PM" },
+        ],
+      },
+    };
+
+    let selectedDate = null;
+    let currentMonth = new Date(2024, 11, 1); // December 2024
+
+    function attendanceColor(percent) {
+      if (percent >= 90) return "text-green";
+      if (percent >= 75) return "text-yellow";
+      return "text-red";
+    }
+
+    function renderOverallStats() {
+      const container = document.getElementById("overallStats");
+      container.innerHTML = "";
+
+      const stats = [
+        {
+          label: "Overall Attendance",
+          value: attendanceData.overall + "%",
+          icon: "📅",
+          bg: "#dbeafe",
+          color: attendanceColor(attendanceData.overall),
         },
-      };
+        {
+          label: "Classes Attended",
+          value: attendanceData.attended,
+          icon: "✅",
+          bg: "#dcfce7",
+          color: "",
+        },
+        {
+          label: "Classes Missed",
+          value: attendanceData.missed,
+          icon: "❌",
+          bg: "#fee2e2",
+          color: "",
+        },
+        {
+          label: "Total Classes",
+          value: attendanceData.totalClasses,
+          icon: "⏱",
+          bg: "#ede9fe",
+          color: "",
+        },
+      ];
 
-      let selectedDate = null;
-      let currentMonth = new Date(2024, 11, 1); // December 2024
+      stats.forEach((s) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const wrap = document.createElement("div");
+        wrap.className = "stat-card";
 
-      function attendanceColor(percent) {
-        if (percent >= 90) return "text-green";
-        if (percent >= 75) return "text-yellow";
-        return "text-red";
-      }
+        const icon = document.createElement("div");
+        icon.className = "stat-icon";
+        icon.style.background = s.bg;
+        icon.textContent = s.icon;
 
-      function renderOverallStats() {
-        const container = document.getElementById("overallStats");
-        container.innerHTML = "";
+        const text = document.createElement("div");
+        const label = document.createElement("p");
+        label.className = "stat-text-label";
+        label.textContent = s.label;
 
-        const stats = [
-          {
-            label: "Overall Attendance",
-            value: attendanceData.overall + "%",
-            icon: "📅",
-            bg: "#dbeafe",
-            color: attendanceColor(attendanceData.overall),
-          },
-          {
-            label: "Classes Attended",
-            value: attendanceData.attended,
-            icon: "✅",
-            bg: "#dcfce7",
-            color: "",
-          },
-          {
-            label: "Classes Missed",
-            value: attendanceData.missed,
-            icon: "❌",
-            bg: "#fee2e2",
-            color: "",
-          },
-          {
-            label: "Total Classes",
-            value: attendanceData.totalClasses,
-            icon: "⏱",
-            bg: "#ede9fe",
-            color: "",
-          },
-        ];
+        const value = document.createElement("p");
+        value.className = "stat-text-value";
+        if (s.color) value.classList.add(s.color);
+        value.textContent = s.value;
 
-        stats.forEach((s) => {
-          const card = document.createElement("div");
-          card.className = "card";
-          const wrap = document.createElement("div");
-          wrap.className = "stat-card";
+        text.appendChild(label);
+        text.appendChild(value);
 
-          const icon = document.createElement("div");
-          icon.className = "stat-icon";
-          icon.style.background = s.bg;
-          icon.textContent = s.icon;
+        wrap.appendChild(icon);
+        wrap.appendChild(text);
+        card.appendChild(wrap);
+        container.appendChild(card);
+      });
+    }
 
-          const text = document.createElement("div");
-          const label = document.createElement("p");
-          label.className = "stat-text-label";
-          label.textContent = s.label;
+    function renderSubjects() {
+      const container = document.getElementById("subjectsList");
+      container.innerHTML = "";
 
-          const value = document.createElement("p");
-          value.className = "stat-text-value";
-          if (s.color) value.classList.add(s.color);
-          value.textContent = s.value;
+      attendanceData.subjects.forEach((subject) => {
+        const row = document.createElement("div");
+        row.className = "subject-row";
 
-          text.appendChild(label);
-          text.appendChild(value);
+        const chart = document.createElement("div");
+        chart.className = "subject-chart";
+        const angle = (subject.attended / subject.total) * 360;
+        chart.style.setProperty("--attended-angle", angle + "deg");
 
-          wrap.appendChild(icon);
-          wrap.appendChild(text);
-          card.appendChild(wrap);
-          container.appendChild(card);
-        });
-      }
+        const inner = document.createElement("div");
+        inner.className = "subject-chart-inner";
+        inner.textContent = Math.round(subject.percentage) + "%";
+        chart.appendChild(inner);
 
-      function renderSubjects() {
-        const container = document.getElementById("subjectsList");
-        container.innerHTML = "";
+        const info = document.createElement("div");
+        info.className = "subject-info";
 
-        attendanceData.subjects.forEach((subject) => {
-          const row = document.createElement("div");
-          row.className = "subject-row";
+        const top = document.createElement("div");
+        top.className = "subject-top";
 
-          const chart = document.createElement("div");
-          chart.className = "subject-chart";
-          const angle = (subject.attended / subject.total) * 360;
-          chart.style.setProperty("--attended-angle", angle + "deg");
+        const name = document.createElement("div");
+        name.className = "subject-name";
+        name.textContent = subject.name;
 
-          const inner = document.createElement("div");
-          inner.className = "subject-chart-inner";
-          inner.textContent = Math.round(subject.percentage) + "%";
-          chart.appendChild(inner);
+        const percent = document.createElement("div");
+        percent.className = "subject-percent " + attendanceColor(subject.percentage);
+        percent.textContent = subject.percentage.toFixed(1) + "%";
 
-          const info = document.createElement("div");
-          info.className = "subject-info";
+        top.appendChild(name);
+        top.appendChild(percent);
 
-          const top = document.createElement("div");
-          top.className = "subject-top";
-
-          const name = document.createElement("div");
-          name.className = "subject-name";
-          name.textContent = subject.name;
-
-          const percent = document.createElement("div");
-          percent.className = "subject-percent " + attendanceColor(subject.percentage);
-          percent.textContent = subject.percentage.toFixed(1) + "%";
-
-          top.appendChild(name);
-          top.appendChild(percent);
-
-          const meta = document.createElement("div");
-          meta.className = "subject-meta";
-          meta.innerHTML = `
+        const meta = document.createElement("div");
+        meta.className = "subject-meta";
+        meta.innerHTML = `
             <span>${subject.attended}/${subject.total} classes</span>
             <span>${subject.total - subject.attended} missed</span>
           `;
 
-          info.appendChild(top);
-          info.appendChild(meta);
+        info.appendChild(top);
+        info.appendChild(meta);
 
-          row.appendChild(chart);
-          row.appendChild(info);
-          container.appendChild(row);
+        row.appendChild(chart);
+        row.appendChild(info);
+        container.appendChild(row);
+      });
+    }
+
+    // Graph rendering functions
+    function renderTrendChart() {
+      const container = document.getElementById('trendChart');
+      if (!container) return;
+      container.innerHTML = '';
+
+      let trendData = [];
+      let labels = [];
+
+      if (currentFilter === 'week') {
+        trendData = [85, 90, 88, 92, 87, 89, 91];
+        labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      } else if (currentFilter === 'month') {
+        trendData = [87, 89, 85, 90, 88];
+        labels = ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'];
+      } else if (currentFilter === 'semester') {
+        trendData = [82, 85, 87, 89, 88];
+        labels = ['Month 1', 'Month 2', 'Month 3', 'Month 4', 'Month 5'];
+      } else if (currentFilter === 'annual') {
+        trendData = [85, 87, 86, 89, 88, 90];
+        labels = ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6'];
+      } else {
+        trendData = [85, 87, 88, 89, 87];
+        labels = ['Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      }
+
+      trendData.forEach((value, index) => {
+        const bar = document.createElement('div');
+        bar.className = 'trend-bar';
+        bar.style.height = value + '%';
+
+        const valueLabel = document.createElement('div');
+        valueLabel.className = 'trend-bar-value';
+        valueLabel.textContent = value + '%';
+        bar.appendChild(valueLabel);
+
+        container.appendChild(bar);
+      });
+
+      labels.forEach((label, index) => {
+        const labelEl = document.getElementById(`trendLabel${index + 1}`);
+        if (labelEl) labelEl.textContent = label;
+      });
+    }
+
+    function renderPieChart() {
+      const pie = document.getElementById('pieChart');
+      const presentEl = document.getElementById('piePresent');
+      const absentEl = document.getElementById('pieAbsent');
+
+      if (!pie || !presentEl || !absentEl) return;
+
+      const attended = attendanceData.attended;
+      const missed = attendanceData.missed;
+
+      const presentDeg = (attended / (attended + missed)) * 360;
+      pie.style.setProperty('--present-deg', presentDeg + 'deg');
+
+      presentEl.textContent = attended + ' classes';
+      absentEl.textContent = missed + ' classes';
+    }
+
+    function renderSubjectBars() {
+      const container = document.getElementById('subjectBars');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const topSubjects = [...attendanceData.subjects]
+        .sort((a, b) => b.percentage - a.percentage)
+        .slice(0, 5);
+
+      topSubjects.forEach(subject => {
+        const item = document.createElement('div');
+        item.className = 'subject-bar-item';
+
+        item.innerHTML = `
+          <div class="subject-bar-label">${subject.name}</div>
+          <div class="subject-bar-track">
+            <div class="subject-bar-fill" style="width:${subject.percentage}%"></div>
+          </div>
+          <div class="subject-bar-percent">${subject.percentage.toFixed(1)}%</div>
+        `;
+
+        container.appendChild(item);
+      });
+    }
+
+
+    function getDaysInMonth(date) {
+      const year = date.getFullYear();
+      const month = date.getMonth();
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      return {
+        year,
+        month,
+        daysInMonth: lastDay.getDate(),
+        startingDayOfWeek: firstDay.getDay(),
+      };
+    }
+
+    function formatDate(year, month, day) {
+      return (
+        year +
+        "-" +
+        String(month + 1).padStart(2, "0") +
+        "-" +
+        String(day).padStart(2, "0")
+      );
+    }
+
+    function getAttendanceStatus(dateStr) {
+      const data = attendanceData.calendarData[dateStr];
+      if (!data) return null;
+      const hasAbsent = data.some((item) => item.status === "absent");
+      const allPresent = data.every((item) => item.status === "present");
+      if (allPresent) return "all-present";
+      if (hasAbsent) return "has-absent";
+      return "partial";
+    }
+
+    function renderCalendar() {
+      const { year, month, daysInMonth, startingDayOfWeek } =
+        getDaysInMonth(currentMonth);
+
+      const monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+
+      document.getElementById("monthLabel").textContent =
+        monthNames[month] + " " + year;
+
+      const grid = document.getElementById("calendarDays");
+      grid.innerHTML = "";
+
+      // leading blanks
+      for (let i = 0; i < startingDayOfWeek; i++) {
+        const div = document.createElement("div");
+        div.className = "day-cell day-empty";
+        grid.appendChild(div);
+      }
+
+      const todayStr = "2024-12-02"; // demo; in real app use new Date()
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = formatDate(year, month, day);
+        const status = getAttendanceStatus(dateStr);
+        const isToday = dateStr === todayStr;
+        const isSelected = selectedDate === dateStr;
+
+        const btn = document.createElement("div");
+        btn.textContent = day;
+        btn.className = "day-cell";
+
+        if (!status && !isToday && !isSelected) {
+          btn.classList.add("day-normal");
+        }
+
+        if (isSelected) btn.classList.add("day-selected");
+        else if (isToday) btn.classList.add("day-today");
+        else if (status === "all-present") btn.classList.add("day-all-present");
+        else if (status === "has-absent") btn.classList.add("day-has-absent");
+        else if (status === "partial") btn.classList.add("day-partial");
+
+        btn.addEventListener("click", () => {
+          selectedDate = dateStr;
+          renderCalendar();
+          renderSelectedDate();
         });
+
+        grid.appendChild(btn);
+      }
+    }
+
+    function statusIcon(status) {
+      if (status === "present") return "✅";
+      if (status === "absent") return "❌";
+      return "⚠️";
+    }
+
+    function statusBadge(status) {
+      const span = document.createElement("span");
+      span.className = "badge badge-small";
+      if (status === "present") {
+        span.classList.add("badge-green");
+        span.textContent = "Present";
+      } else if (status === "absent") {
+        span.classList.add("badge-red");
+        span.textContent = "Absent";
+      } else {
+        span.classList.add("badge-yellow");
+        span.textContent = "Late";
+      }
+      return span;
+    }
+
+    function renderSelectedDate() {
+      const card = document.getElementById("selectedDateCard");
+      const title = document.getElementById("selectedDateTitle");
+      const list = document.getElementById("selectedDateList");
+
+      if (!selectedDate || !attendanceData.calendarData[selectedDate]) {
+        card.style.display = "none";
+        return;
       }
 
-      function getDaysInMonth(date) {
-        const year = date.getFullYear();
-        const month = date.getMonth();
-        const firstDay = new Date(year, month, 1);
-        const lastDay = new Date(year, month + 1, 0);
-        return {
-          year,
-          month,
-          daysInMonth: lastDay.getDate(),
-          startingDayOfWeek: firstDay.getDay(),
-        };
-      }
+      card.style.display = "";
+      title.textContent = "Attendance Details for " + selectedDate;
+      list.innerHTML = "";
 
-      function formatDate(year, month, day) {
-        return (
-          year +
-          "-" +
-          String(month + 1).padStart(2, "0") +
-          "-" +
-          String(day).padStart(2, "0")
-        );
-      }
+      attendanceData.calendarData[selectedDate].forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "activity-item";
 
-      function getAttendanceStatus(dateStr) {
-        const data = attendanceData.calendarData[dateStr];
-        if (!data) return null;
-        const hasAbsent = data.some((item) => item.status === "absent");
-        const allPresent = data.every((item) => item.status === "present");
-        if (allPresent) return "all-present";
-        if (hasAbsent) return "has-absent";
-        return "partial";
-      }
-
-      function renderCalendar() {
-        const { year, month, daysInMonth, startingDayOfWeek } =
-          getDaysInMonth(currentMonth);
-
-        const monthNames = [
-          "January","February","March","April","May","June",
-          "July","August","September","October","November","December"
-        ];
-
-        document.getElementById("monthLabel").textContent =
-          monthNames[month] + " " + year;
-
-        const grid = document.getElementById("calendarDays");
-        grid.innerHTML = "";
-
-        // leading blanks
-        for (let i = 0; i < startingDayOfWeek; i++) {
-          const div = document.createElement("div");
-          div.className = "day-cell day-empty";
-          grid.appendChild(div);
-        }
-
-        const todayStr = "2024-12-02"; // demo; in real app use new Date()
-
-        for (let day = 1; day <= daysInMonth; day++) {
-          const dateStr = formatDate(year, month, day);
-          const status = getAttendanceStatus(dateStr);
-          const isToday = dateStr === todayStr;
-          const isSelected = selectedDate === dateStr;
-
-          const btn = document.createElement("div");
-          btn.textContent = day;
-          btn.className = "day-cell";
-
-          if (!status && !isToday && !isSelected) {
-            btn.classList.add("day-normal");
-          }
-
-          if (isSelected) btn.classList.add("day-selected");
-          else if (isToday) btn.classList.add("day-today");
-          else if (status === "all-present") btn.classList.add("day-all-present");
-          else if (status === "has-absent") btn.classList.add("day-has-absent");
-          else if (status === "partial") btn.classList.add("day-partial");
-
-          btn.addEventListener("click", () => {
-            selectedDate = dateStr;
-            renderCalendar();
-            renderSelectedDate();
-          });
-
-          grid.appendChild(btn);
-        }
-      }
-
-      function statusIcon(status) {
-        if (status === "present") return "✅";
-        if (status === "absent") return "❌";
-        return "⚠️";
-      }
-
-      function statusBadge(status) {
-        const span = document.createElement("span");
-        span.className = "badge badge-small";
-        if (status === "present") {
-          span.classList.add("badge-green");
-          span.textContent = "Present";
-        } else if (status === "absent") {
-          span.classList.add("badge-red");
-          span.textContent = "Absent";
+        const icon = document.createElement("div");
+        icon.className = "activity-icon";
+        if (item.status === "present") {
+          icon.style.background = "#dcfce7";
+        } else if (item.status === "absent") {
+          icon.style.background = "#fee2e2";
         } else {
-          span.classList.add("badge-yellow");
-          span.textContent = "Late";
+          icon.style.background = "#fef9c3";
         }
-        return span;
-      }
+        icon.textContent = statusIcon(item.status);
 
-      function renderSelectedDate() {
-        const card = document.getElementById("selectedDateCard");
-        const title = document.getElementById("selectedDateTitle");
-        const list = document.getElementById("selectedDateList");
+        const content = document.createElement("div");
+        content.className = "activity-content";
 
-        if (!selectedDate || !attendanceData.calendarData[selectedDate]) {
-          card.style.display = "none";
-          return;
-        }
+        const titleEl = document.createElement("div");
+        titleEl.className = "activity-title";
+        titleEl.textContent = item.subject;
 
-        card.style.display = "";
-        title.textContent = "Attendance Details for " + selectedDate;
-        list.innerHTML = "";
+        const meta = document.createElement("div");
+        meta.className = "activity-meta";
+        meta.innerHTML = `<span>📅 ${selectedDate}</span><span>⏱ ${item.time}</span>`;
 
-        attendanceData.calendarData[selectedDate].forEach((item) => {
-          const row = document.createElement("div");
-          row.className = "activity-item";
+        content.appendChild(titleEl);
+        content.appendChild(meta);
 
-          const icon = document.createElement("div");
-          icon.className = "activity-icon";
-          if (item.status === "present") {
-            icon.style.background = "#dcfce7";
-          } else if (item.status === "absent") {
-            icon.style.background = "#fee2e2";
-          } else {
-            icon.style.background = "#fef9c3";
-          }
-          icon.textContent = statusIcon(item.status);
+        row.appendChild(icon);
+        row.appendChild(content);
+        row.appendChild(statusBadge(item.status));
 
-          const content = document.createElement("div");
-          content.className = "activity-content";
-
-          const titleEl = document.createElement("div");
-          titleEl.className = "activity-title";
-          titleEl.textContent = item.subject;
-
-          const meta = document.createElement("div");
-          meta.className = "activity-meta";
-          meta.innerHTML = `<span>📅 ${selectedDate}</span><span>⏱ ${item.time}</span>`;
-
-          content.appendChild(titleEl);
-          content.appendChild(meta);
-
-          row.appendChild(icon);
-          row.appendChild(content);
-          row.appendChild(statusBadge(item.status));
-
-          list.appendChild(row);
-        });
-      }
-
-      function renderRecentActivity() {
-        const container = document.getElementById("recentActivityList");
-        container.innerHTML = "";
-
-        attendanceData.recentActivity.forEach((activity) => {
-          const row = document.createElement("div");
-          row.className = "activity-item";
-
-          const icon = document.createElement("div");
-          icon.className = "activity-icon";
-          if (activity.status === "present") icon.style.background = "#dcfce7";
-          else if (activity.status === "absent") icon.style.background = "#fee2e2";
-          else icon.style.background = "#fef9c3";
-          icon.textContent = statusIcon(activity.status);
-
-          const content = document.createElement("div");
-          content.className = "activity-content";
-
-          const title = document.createElement("div");
-          title.className = "activity-title";
-          title.textContent = activity.subject;
-
-          const meta = document.createElement("div");
-          meta.className = "activity-meta";
-          meta.innerHTML =
-            `<span>📅 ${activity.date}</span><span>⏱ ${activity.time}</span>`;
-
-          content.appendChild(title);
-          content.appendChild(meta);
-
-          row.appendChild(icon);
-          row.appendChild(content);
-          row.appendChild(statusBadge(activity.status));
-
-          container.appendChild(row);
-        });
-      }
-
-      // Month navigation
-      document.getElementById("prevMonthBtn").addEventListener("click", () => {
-        currentMonth = new Date(
-          currentMonth.getFullYear(),
-          currentMonth.getMonth() - 1,
-          1
-        );
-        renderCalendar();
-        renderSelectedDate();
+        list.appendChild(row);
       });
-      document.getElementById("nextMonthBtn").addEventListener("click", () => {
-        currentMonth = new Date(
-          currentMonth.getFullYear(),
-          currentMonth.getMonth() + 1,
-          1
-        );
-        renderCalendar();
-        renderSelectedDate();
-      });
+    }
 
-      // Initial render
-      renderOverallStats();
-      renderSubjects();
+    function renderRecentActivity() {
+      const container = document.getElementById("recentActivityList");
+      container.innerHTML = "";
+
+      attendanceData.recentActivity.forEach((activity) => {
+        const row = document.createElement("div");
+        row.className = "activity-item";
+
+        const icon = document.createElement("div");
+        icon.className = "activity-icon";
+        if (activity.status === "present") icon.style.background = "#dcfce7";
+        else if (activity.status === "absent") icon.style.background = "#fee2e2";
+        else icon.style.background = "#fef9c3";
+        icon.textContent = statusIcon(activity.status);
+
+        const content = document.createElement("div");
+        content.className = "activity-content";
+
+        const title = document.createElement("div");
+        title.className = "activity-title";
+        title.textContent = activity.subject;
+
+        const meta = document.createElement("div");
+        meta.className = "activity-meta";
+        meta.innerHTML =
+          `<span>📅 ${activity.date}</span><span>⏱ ${activity.time}</span>`;
+
+        content.appendChild(title);
+        content.appendChild(meta);
+
+        row.appendChild(icon);
+        row.appendChild(content);
+        row.appendChild(statusBadge(activity.status));
+
+        container.appendChild(row);
+      });
+    }
+
+    // Month navigation
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      currentMonth = new Date(
+        currentMonth.getFullYear(),
+        currentMonth.getMonth() - 1,
+        1
+      );
       renderCalendar();
       renderSelectedDate();
+    });
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      currentMonth = new Date(
+        currentMonth.getFullYear(),
+        currentMonth.getMonth() + 1,
+        1
+      );
+      renderCalendar();
+      renderSelectedDate();
+    });
+
+    // ====== FILTER & SEARCH FUNCTIONS ======
+    let currentFilter = 'all';
+    let currentSemester = '2';
+    let currentYear = '2024-25';
+    let originalAttendanceData = JSON.parse(JSON.stringify(attendanceData)); // Save original data
+
+    // Filter button toggle
+    function setFilter(filterType) {
+      currentFilter = filterType;
+
+      // Update button states
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      document.querySelector(`[data-filter="${filterType}"]`).classList.add('active');
+
+      // Show/hide selectors
+      document.getElementById('semesterSelector').style.display = filterType === 'semester' ? 'block' : 'none';
+      document.getElementById('yearSelector').style.display = filterType === 'annual' ? 'block' : 'none';
+
+      // Apply filter
+      applyFilter(filterType);
+    }
+
+    function applyFilter(filterType) {
+      let filteredData;
+      let dateRange = '';
+      let statsText = '';
+
+      switch (filterType) {
+        case 'all':
+          filteredData = originalAttendanceData;
+          dateRange = 'All Time';
+          statsText = `${filteredData.totalClasses} total classes`;
+          break;
+
+        case 'semester':
+          // Filter by semester (using semester 2 data)
+          filteredData = {
+            overall: 87.5,
+            totalClasses: 120,
+            attended: 105,
+            missed: 15,
+            subjects: originalAttendanceData.subjects,
+            recentActivity: originalAttendanceData.recentActivity,
+            calendarData: originalAttendanceData.calendarData
+          };
+          dateRange = `Semester ${currentSemester} (Jul 2024 - Dec 2024)`;
+          statsText = `${filteredData.totalClasses} classes in semester`;
+          break;
+
+        case 'month':
+          // Filter for December 2024
+          const monthData = filterByDateRange('2024-12-01', '2024-12-31');
+          filteredData = monthData;
+          dateRange = 'December 2024';
+          statsText = `${monthData.totalClasses} classes this month`;
+          break;
+
+        case 'week':
+          // Filter for current week
+          const weekData = filterByDateRange('2024-11-25', '2024-12-02');
+          filteredData = weekData;
+          dateRange = 'Nov 25 - Dec 2, 2024';
+          statsText = `${weekData.totalClasses} classes this week`;
+          break;
+
+        case 'annual':
+          // Filter by academic year
+          filteredData = {
+            overall: 88.2,
+            totalClasses: 240,
+            attended: 212,
+            missed: 28,
+            subjects: originalAttendanceData.subjects,
+            recentActivity: originalAttendanceData.recentActivity,
+            calendarData: originalAttendanceData.calendarData
+          };
+          dateRange = `Academic Year ${currentYear}`;
+          statsText = `${filteredData.totalClasses} classes in year`;
+          break;
+      }
+
+      // Update attendance data
+      attendanceData = filteredData;
+
+      // Update UI text
+      document.getElementById('dateRangeText').textContent = dateRange;
+      document.getElementById('filterStatsText').textContent = statsText;
+
+      // Re-render all sections
+      renderOverallStats();
+      renderSubjects();
+      renderTrendChart();
+      renderPieChart();
+      renderSubjectBars();
+      renderCalendar();
       renderRecentActivity();
-    </script>
-    <script src="include-html.js"></script>
-  </body>
+    }
+
+    function filterByDateRange(startDate, endDate) {
+      const start = new Date(startDate);
+      const end = new Date(endDate);
+
+      // Filter calendar data
+      const filteredCalendar = {};
+      let totalClasses = 0;
+      let attended = 0;
+
+      Object.keys(originalAttendanceData.calendarData).forEach(dateStr => {
+        const date = new Date(dateStr);
+        if (date >= start && date <= end) {
+          filteredCalendar[dateStr] = originalAttendanceData.calendarData[dateStr];
+          filteredCalendar[dateStr].forEach(item => {
+            totalClasses++;
+            if (item.status === 'present') attended++;
+          });
+        }
+      });
+
+      const missed = totalClasses - attended;
+      const overall = totalClasses > 0 ? (attended / totalClasses * 100).toFixed(1) : 0;
+
+      return {
+        overall: parseFloat(overall),
+        totalClasses,
+        attended,
+        missed,
+        subjects: originalAttendanceData.subjects,
+        recentActivity: originalAttendanceData.recentActivity.filter(item => {
+          const date = new Date(item.date);
+          return date >= start && date <= end;
+        }),
+        calendarData: filteredCalendar
+      };
+    }
+
+    function applySemesterFilter() {
+      currentSemester = document.getElementById('semesterSelect').value;
+      applyFilter('semester');
+    }
+
+    function applyYearFilter() {
+      currentYear = document.getElementById('yearSelect').value;
+      applyFilter('annual');
+    }
+
+    // Subject search function
+    function filterSubjects() {
+      const searchTerm = document.getElementById('subjectSearch').value.toLowerCase();
+      const subjectsList = document.getElementById('subjectsList');
+      const subjects = subjectsList.querySelectorAll('.subject-row');
+
+      let visibleCount = 0;
+      subjects.forEach(subject => {
+        const subjectName = subject.querySelector('.subject-name').textContent.toLowerCase();
+        if (subjectName.includes(searchTerm)) {
+          subject.style.display = 'flex';
+          visibleCount++;
+        } else {
+          subject.style.display = 'none';
+        }
+      });
+
+      // Show "no results" message if needed
+      if (visibleCount === 0) {
+        if (!document.getElementById('noResults')) {
+          const noResults = document.createElement('p');
+          noResults.id = 'noResults';
+          noResults.style.color = '#6b7280';
+          noResults.style.textAlign = 'center';
+          noResults.style.padding = '1rem';
+          noResults.textContent = 'No subjects found';
+          subjectsList.appendChild(noResults);
+        }
+      } else {
+        const noResults = document.getElementById('noResults');
+        if (noResults) noResults.remove();
+      }
+    }
+
+    // Initial render
+    renderOverallStats();
+    renderSubjects();
+    renderTrendChart();
+    renderPieChart();
+    renderSubjectBars();
+    renderCalendar();
+    renderSelectedDate();
+    renderRecentActivity();
+  </script>
+  <script src="include-html.js"></script>
+</body>
+
 </html>
